@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 
+// Load environment variables from .env file
+import 'dotenv/config';
+
 // Import commander for CLI, inquirer for prompts, chalk for colors
 import { Command } from 'commander';
 import inquirer from 'inquirer';
@@ -87,21 +90,24 @@ async function main() {
 
                 // Step 4: Use inquirer to show interactive list of PRs (show title, author, branch)
                 const choices = prs.map(pr => ({
-                    name: `#${pr.number} - ${pr.title} ${chalk.gray(`(by @${pr.author})`)} ${chalk.cyan(`[${pr.headBranch}]`)}`,
-                    value: pr.number,
-                    short: `PR #${pr.number}`
+                    name: `#${pr.number} - ${pr.title}`,
+                    value: pr.number
                 }));
 
+                const array = ['1', '2', '3']
+
                 // Step 5: User selects a PR
-                const { selectedPR } = await inquirer.prompt([
+                const answers = await inquirer.prompt([
                     {
                         type: 'list',
                         name: 'selectedPR',
                         message: 'Select a pull request to checkout:',
-                        choices: choices,
+                        choices: array.length > 0 ? choices : [{ name: 'No PRs available', value: null }],
                         pageSize: 10
                     }
                 ]);
+
+                const selectedPR = answers.selectedPR;
 
                 // Get PR details
                 const prDetails = await getPRDetails(octokit, owner, repo, selectedPR);
